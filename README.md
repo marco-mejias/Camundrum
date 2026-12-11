@@ -6,7 +6,7 @@ The whole game logic is written in C++ through the **Jenova Framework**, which r
 
 ### The GIFs look a bit laggy due to compression techniques, sorry for the inconvenience
 
-<img width="1918" height="934" alt="camundrum-gif-1" src="https://github.com/user-attachments/assets/b2ff418f-4626-40c8-bfb8-7e060c86259b" />
+<img width="720" alt="The same level in side, top and iso" src="media/three_views.gif" />
 
 **[Download the latest Windows build](https://github.com/marco-mejias/Camundrum/releases/latest)** (unzip and run `Camundrum.exe`, no installation needed).
 
@@ -58,7 +58,7 @@ Each mechanic is its own reusable scene and C++ script, following a shared contr
 * **Activatable platforms** that wait as see-through ghosts until a plate turns them solid.
 * Prototypes kept in the sandbox: floor swaps, depth lifts, turntables, levers, wall buttons and spikes.
   
-<img width="1872" height="918" alt="camundrum-gif-3" src="https://github.com/user-attachments/assets/6625be6e-a6b5-471b-a806-57ef1998eabb" />
+<img width="720" alt="The wind cannon: the crate drops into the well and is blown onto the plate" src="media/wind_cannon.gif" />
 
 ### 4. Camera, Levels & Menus
 A camera controller animates between the three cameras and frames every level automatically from its size.
@@ -112,6 +112,8 @@ Levels are single scenes built on a 1-unit grid from reusable element scenes, st
 They are played in order from the level select and unlock one after another. Each level can choose its starting view and goal flags can belong to one view only, which works as a way to limit how a level is solved.
 
 The nine levels: **First Steps**, **Crate Stairs**, **Plate and Door**, **Wind Cannon**, **River and Fan**, **Glass Lift**, **Robot Steps**, **The Border** and **Crazy Boxes**. The test rooms used while building each mechanic are kept in `scenes/levels/sandbox`.
+
+<img width="400" alt="In top the river stops and the crate waits on the plate" src="media/river_in_top.gif" /> <img width="400" alt="The fan works as a jump in top" src="media/fan_jump.gif" />
 
 ### 🎮 Controls
 
