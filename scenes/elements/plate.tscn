@@ -7,7 +7,7 @@ albedo_color = Color(0.9, 0.78, 0.25, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_plate"]
 material = SubResource("Material_plate")
-size = Vector3(0.9, 0.1, 0.9)
+size = Vector3(0.98, 0.1, 0.98)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_plate"]
 size = Vector3(0.7, 0.4, 0.9)

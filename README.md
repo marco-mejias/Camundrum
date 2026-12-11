@@ -24,7 +24,7 @@ The whole game logic is written in C++ through the **Jenova Framework**, which r
 
 ## 🧠 How It Was Built
 
-Camundrum is my own project: I came up with the concept and designed every mechanic, the rules each one follows in each of the three views, and all eight levels. I directed how the game should look and feel, played and tested it constantly, found the bugs and exploits, and decided how each one should be fixed.
+Camundrum is my own project: I came up with the concept and designed every mechanic, the rules each one follows in each of the three views, and all nine levels. I directed how the game should look and feel, played and tested it constantly, found the bugs and exploits, and decided how each one should be fixed.
 
 I used **Claude (Anthropic's AI assistant, through Claude Code)** as a programming assistant: it wrote sections of the C++ code and some of the visual effects from my designs and instructions, and every change went through my review and playtesting before it stayed. The design documents in [`docs/`](docs) record the process: the rules as they were agreed, the decisions taken along the way and why.
 
@@ -65,6 +65,7 @@ A camera controller animates between the three cameras and frames every level au
 A level controller loads levels in order, unlocks them as you progress and saves your progress, while the UI handles the main menu, level select, pause and level-complete screens.
 An audio controller plays the game's sound effects on separate Effects and Interface buses, and the options screen sets their volumes, the screen shake and fullscreen, saved between sessions.
 Behind every level, neon pyramids drift and change with the view: whole pyramids in iso, rolling triangles in side, tips seen from above in top. In top the pieces themselves turn so they are seen from above.
+Each view also has its own look: blocks are bevelled with tile seams and soft shadows, side is a straight profile where the top edge of every platform lights up, and in top a river stops and pours into the first hole on its way.
 
 <img width="1902" height="922" alt="camundrum-gif-2" src="https://github.com/user-attachments/assets/4d7012d6-c55b-499b-80a4-ad4e913c588b" />
 
@@ -110,7 +111,7 @@ Every puzzle is built on reading the same space in three different ways:
 Levels are single scenes built on a 1-unit grid from reusable element scenes, starting from a level template.
 They are played in order from the level select and unlock one after another. Each level can choose its starting view and goal flags can belong to one view only, which works as a way to limit how a level is solved.
 
-The eight levels: **First Steps**, **Crate Stairs**, **Plate and Door**, **Wind Cannon**, **River and Fan**, **Glass Lift**, **Robot Steps** and **The Border**. The test rooms used while building each mechanic are kept in `scenes/levels/sandbox`.
+The nine levels: **First Steps**, **Crate Stairs**, **Plate and Door**, **Wind Cannon**, **River and Fan**, **Glass Lift**, **Robot Steps**, **The Border** and **Crazy Boxes**. The test rooms used while building each mechanic are kept in `scenes/levels/sandbox`.
 
 ### 🎮 Controls
 
@@ -141,6 +142,12 @@ The eight levels: **First Steps**, **Crate Stairs**, **Plate and Door**, **Wind 
 5. Run the project (F5). The main scene is `scenes/game.tscn`.
 
 To export, use **Project → Export → Windows Desktop**. If Godot cannot find its export template, point *Custom Template → Release* to `windows_release_x86_64.exe` in the `editor_data/export_templates` folder of the Jenova Godot build.
+
+---
+
+## 📄 License
+
+All rights reserved: the code and content are published to be read and evaluated, not reused. See [LICENSE](LICENSE).
 
 ---
 

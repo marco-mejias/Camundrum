@@ -22,6 +22,7 @@
 
 // Game
 #include "scripts/shared/GameTypes.h"
+#include "scripts/shared/ElementHelpers.h"
 
 // Namespaces
 using namespace godot;
@@ -164,6 +165,7 @@ void BuildRiver(Node3D* source)
 	Node3D* foot_splash = (Node3D*)source->get_node_or_null("FootSplash");
 	float front_z = source->get_parent()->get_meta("flat_front_z", 4.5);
 	if (foot_splash) foot_splash->set_global_position(Vector3(x, ground_y + 0.05f, front_z - 0.3f));
+	if (foot_splash) source->set_meta("foot_splash_at", foot_splash->get_global_position());
 
 	// 6. Over the edge: fall until the next ground below, or a long way into the void
 	if (blocked) return;
@@ -192,7 +194,27 @@ double FlatThickness(Node3D* source)
 	return (front_z - board_z < 1.0f) ? 1.0 : (double)(front_z - board_z);
 }
 
+// In top, the height of the first open hole the river meets on its way down the board, or -10000 when there is none
+float HoleBelowSource(Node3D* source)
+{
+	// 1. Only in top, where the board is a floor and its holes are real
+	if ((int)source->get_meta("view", VIEW_SIDE) != VIEW_TOP) return -10000.0f;
+	float length = source->get_meta("board_length", 0.0);
+	Vector3 center = source->get_meta("board_center", Vector3());
+	if (length < 0.05f) return -10000.0f;
+
+	// 2. Walk down the stretch a quarter unit at a time, the first open hole is where the water ends, at its middle
+	float top_y = center.y + length * 0.5f;
+	for (float y = top_y - 0.1f; y > top_y - length; y -= 0.25f)
+	{
+		Node3D* hole = VoidAt(source, center.x, y);
+		if (hole) return hole->get_global_position().y;
+	}
+	return -10000.0f;
+}
+
 // Give the stretch on the board a depth: one unit against the board in iso, the whole level in the flat views, or anything between during a change
+// In top it is also cut short at the first hole on its way
 void FitBoardStretch(Node3D* source, double thickness)
 {
 	// 1. Nothing to fit without a stretch on the board
@@ -205,7 +227,17 @@ void FitBoardStretch(Node3D* source, double thickness)
 	Vector3 center = source->get_meta("board_center", Vector3());
 	center.z = board_z + (float)thickness * 0.5f;
 
-	// 3. Rebuild its transform with the new thickness
+	// 3. In top the board is a floor: the water stops at the first open hole on its way down and pours into it
+	float hole_y = HoleBelowSource(source);
+	if (hole_y > -1000.0f)
+	{
+		float top_y = center.y + length * 0.5f;
+		length = top_y - hole_y;
+		if (length < 0.05f) length = 0.05f;
+		center.y = top_y - length * 0.5f;
+	}
+
+	// 4. Rebuild its transform with the new thickness
 	Basis basis;
 	basis.set_column(0, Vector3(0.0f, -length, 0.0f));
 	basis.set_column(1, Vector3(0.0f, 0.0f, (float)thickness));
@@ -274,7 +306,15 @@ void ShowWater(Node3D* source)
 	// 2. In side the river lands on the floor at the foot of the board
 	int view = source->get_meta("view", VIEW_SIDE);
 	CPUParticles3D* foot_splash = (CPUParticles3D*)source->get_node_or_null("FootSplash");
-	if (foot_splash) foot_splash->set_emitting(view == VIEW_SIDE && source->get_node_or_null("BoardStretch") != nullptr);
+	float hole_y = HoleBelowSource(source);
+	bool pours = hole_y > -1000.0f;
+	if (foot_splash)
+	{
+		Vector3 foot = source->get_meta("foot_splash_at", foot_splash->get_global_position());
+		if (pours) foot.y = hole_y;
+		foot_splash->set_global_position(foot);
+		foot_splash->set_emitting((view == VIEW_SIDE || pours) && source->get_node_or_null("BoardStretch") != nullptr);
+	}
 
 	// 3. In iso it lands where the fall ends, while water is reaching the bottom of the fall
 	double path = ground_length + fall_length;
@@ -387,7 +427,11 @@ void OnProcess(Caller* instance, double _delta)
 	double wet_from = source->get_meta("wet_from", 0.0);
 	double wet_to = source->get_meta("wet_to", 0.0);
 	double thickness = source->get_meta("thickness", 1.0);
-	if (wet_from == from_target && wet_to == 1.0 && thickness == thick_target) return;
+	if (wet_from == from_target && wet_to == 1.0 && thickness == thick_target)
+	{
+		if ((int)source->get_meta("view", VIEW_SIDE) == VIEW_TOP) ShowWater(source);
+		return;
+	}
 
 	// 3. The water covers the whole path in change_time: in iso the front runs out first, in the flat views the tail drains away
 	double time = (double)source->get_meta("change_time", 0.5);

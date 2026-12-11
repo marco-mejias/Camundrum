@@ -153,6 +153,11 @@ void ApplyBlend(double amount)
 	double from_top = from_view == VIEW_TOP ? 1.0 : 0.0;
 	double to_top = target_view == VIEW_TOP ? 1.0 : 0.0;
 	double top = from_top + (to_top - from_top) * eased;
+
+	// Shaders read how much of the side look to show, so blocks get their platform edges in side only
+	double from_side = from_view == VIEW_SIDE ? 1.0 : 0.0;
+	double to_side = target_view == VIEW_SIDE ? 1.0 : 0.0;
+	RenderingServer::get_singleton()->global_shader_parameter_set("view_side", from_side + (to_side - from_side) * eased);
 	DirectionalLight3D* light = (DirectionalLight3D*)ObjectDB::get_instance(light_id);
 	if (light)
 	{

@@ -292,6 +292,14 @@ The menus move: each one fades in and its pieces come in one after another, the 
 
 In game, on a view switch the active label of the view bar hops; a level shows its number and name for a moment when it starts. The camera shakes are scaled by the screen shake option. Details in ARCHITECTURE.md, UIController and SettingsController.
 
+### Look of the blocks and of side
+
+Blocks, doors and crates share `shaders/block.gdshader`: soft bevelled edges, a thin seam every unit and a darker base. The level's light casts soft shadows (faded out in top, where pieces sit far in front of the board), a weak fill light comes from the other side and the environment adds ambient occlusion. Drop shadows under the player, crates and the robot are square, like the pieces.
+
+The side camera looks straight at the level, so side is a pure profile: nothing shows its top face, and a plate reads exactly as wide as its tile. To keep side apart from top, the shaders read a global value, `view_side` (declared in `project.godot`, fed by the CameraController during the camera blend): in side the top edge of every block lights up like a platform rim and the right end of each piece falls into shade, as if lit from the left.
+
+In top a river stops at the first open hole on its way down the board and its foam shows inside that hole (`HoleBelowSource` in `RiverSource.cpp`); once a crate plugs the hole the water runs on.
+
 ### Controls during a turn
 
 While a turntable or a layer turns, and while the turned pieces slide back to the front edge, the player cannot move, use anything or ask for a view: those requests are dropped, not queued. When it is over the player starts from rest (`StopMotion`), so no speed from before the turn carries into the new layout. A view switch alone still keeps the latest view key pressed during its slide.

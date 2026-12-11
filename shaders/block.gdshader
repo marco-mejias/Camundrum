@@ -11,6 +11,11 @@ uniform float seam_dark = 0.16;    // How dark the tile seams are
 uniform float base_dark = 0.3;     // How dark the bottom of a box gets
 uniform vec3 mesh_size = vec3(1.0); // Size of the BoxMesh itself, for crates that are not one unit
 
+global uniform float view_side;   // 1 in side, 0 in the other views, blended during a switch
+uniform float rim_light = 0.45;    // Brightness of the top edge in side
+uniform float rim_width = 0.12;    // Thickness of that edge, in world units
+uniform float side_shade = 0.18;   // How much darker the shaded side is in side
+
 varying vec3 box_pos;      // Position inside the box, 0 to its size on each axis
 varying vec3 box_size;     // Size of the box in world units
 varying vec3 box_normal;   // Which face this is, in the box's own axes
@@ -51,6 +56,17 @@ void fragment()
 
 	// 3. Base: the lower part of a box fades darker, so tall pieces read as tall
 	color *= mix(1.0 - base_dark, 1.0, smoothstep(-1.0, 1.0, world_y));
+
+	// 4. Side only: the top edge of every face lights up like a platform rim, so what can be stood on reads at once
+	if (abs(box_normal.y) < 0.5)
+	{
+		float rim = 1.0 - smoothstep(rim_width * 0.6, rim_width, box_size.y - box_pos.y);
+		color = mix(color, min(color * 1.35 + 0.12, vec3(1.0)), rim * rim_light * view_side);
+
+		// 5. Side only: light from the left, so the right end of a piece falls into shade
+		float shade = 1.0 - smoothstep(0.0, 0.18, box_size.x - box_pos.x);
+		color *= 1.0 - shade * side_shade * view_side;
+	}
 
 	ALBEDO = color;
 	ROUGHNESS = 0.75;
